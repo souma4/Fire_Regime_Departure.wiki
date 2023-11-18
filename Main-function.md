@@ -4,11 +4,25 @@ This page documents the `calculate_fire_regime_and_departure()` function from th
 
 ## Core functionality
 
-This script calculates key fire-regime statistics and fire-regime departure from polygons and fire data that you provide. Additionally, it can loop through multiple polygons in parallel. You can also apply a filter for forest types to only assess forested areas.
+This script calculates key fire-regime statistics and fire-regime departure from polygons and fire data that you provide. Additionally, it can loop through multiple polygons in parallel. You can also apply a filter for forest types to only assess forested areas. 
+
+[analytical workflow]()
 
 ### Workflow
 
-First our 
+**PreWork**
+
+First our script loads in BPS, the polygons, `forestfilter` (if provided). If you input a vector or sf object it will coerce it to a `terra::spatVect`. These datasets are all made to match the Coordinate Reference System of BPS. We then use the `display_name` argument to grab all the names for which we will loop through. We use this to get fire perimeters and analysis can be begin
+
+We perform our analysis in parallel (if `n.cores` >1) across polygons associated with each `display_name`. The script creates a directory in your `output_path` for that polygon's `display_name`. We crop everything to that polygon, check if it has fires, if not, we do not analyze. If there are fires, the script checks if you want to write out each years fires. If so, we use `create_yearly_rasters()` if not, we just grab them from that polygons fire folder. Then we generate the valid cell numbers for sampling and simulations. Maps are created at this stage, before full analysis. 
+
+**Analysis**
+
+We initialize plots first, then we extract our samples. We use those samples to calculate basic statistics, then we directly `create_frequency_distributions()` and `create_severity_distributions()`. With those distributions, we then `emd_calculation()` to calculate the Earth Mover's Distance. We also calculate a normalized EMD. If we don't get any historical fires we drop the polygon from analysis (no historical fire), if we don't get valid normalization we simply assign NA. We then add our distributions to the plots up to `n.lines`.
+
+**Post Processing**
+
+We then calculate the median, min, max, and variances for all of our simulated statistics. We use those to calculate additional statistics that are relevant to fire-ecology ([see appendix 1]()). These are then combined into a dataframe, which is then appended to our original polygon dataset. From there we add some categorical labels (whether it's below/above 33^r^d and 66^n^d quantiles). We also assign a sign to our EMD values to characterize the net direction of fire-attribute change. This final object is written out as a .GPKG file in the !summaries folder within your `output_path`.
 
 ### Inputs
 
@@ -58,6 +72,22 @@ First our
 
 - write_individual_gz = FALSE #DONT MAKE THIS TRUE RIGHT NOW. CURRENT IMPLEMENTATION WRITES MASSIVE COMPRESSED RDATA (GZ) FILES AND WILL FILL YOUR HARDDRIVE WITH CLUTTER. Intent is to write the data indivudally for areas so you can load in only that landscapes data.
 
-First the code
 
 ## Module Descriptions
+
+- `calculate_percent_departures.R` contains two scripts [`calculate_pfrid()`](https://www.fs.usda.gov/research/treesearch/45476) and `calculate_percent_severity_departure()` (follows same logic as PFRID). they take fri and percent burned at high severity for contemporary and reference periods, then outputs a single departure value. These are both based on [Barrett, et al.](https://landfire.gov/frcc/documents/FRCC_Guidebook_2010_final.pdf)
+
+- `create_frequency_distributions.R` contains two scripts. `create_frequency_distributions()` takes the outputs from `sample_pixels()` to create fire frequency distributions. These have a label assigned to them for easy stacking into plots. `normalize_frequency()` takes the the same inputs, then creates normalized frequencies.
+
+- `create_severity_distributions.R` contains two scripts. `create_severity_distributions()` takes the outputs from `sample_pixels()` and `create_frequency_distributions()` to generate fire severity distributions. `normalize_severity()` takes raw fire severity data, then normalizes.
+
+- `create_yearly-rasters.R` contains the function `create_yearly_rasters()` to generate and write out fire severity maps for each year at a location. It also filters fires by their pre-fire NDVI if you give that input.
+
+- `EMD_functions.R` contains the function `emd_Calculation()`. This takes fire frequency or fire severity distributions and calculates the EMD between contemporary and historic distributions.
+
+- `sample_pixels.R` contains the function `sample_pixels()`. This takes the results from `Sampling_scheme()` to focus down on that iterations sampled pixels
+
+- `sampling_scheme.R` contains the function `Sampling_scheme()`. This takes our reference areas information, and generates sampled cell numbers based on multiple criteria: within our polygon, on areas with valid fire-regimes, and forested if desired.
+
+- "simulation_functions.R` contains the functions `class_select()`, `Fire_sev()`, and `fire_freq_binom()`. `class_select()` performs two functions. the first takes a CBI value as an input, and classifies using our CBI Thresholds. The second functionality takes percentages of different fire severity classes (from BPS), then randomly assigns a fire severity class with weights based on the provided percentages. `Fire_sev()` takes a fire severity classification, then assigns a CBI value. `fire_freq_binom()` takes a vector of FRIs, then draws a random fire frequency for each FRI over our 35 year period.
+
