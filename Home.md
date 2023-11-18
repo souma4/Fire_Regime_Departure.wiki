@@ -4,7 +4,7 @@ This wiki contains information about the fire-regime departure calculation funct
 
 ## Core information
 
-### [Main function]<>
+[Main function]<https://github.com/souma4/Fire_Regime_Departure/wiki/Main-function>
 
 [Demo of the main function]<>
 
