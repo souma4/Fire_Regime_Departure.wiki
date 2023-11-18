@@ -22,7 +22,7 @@ We initialize plots first, then we extract our samples. We use those samples to 
 
 **Post Processing**
 
-We then calculate the median, min, max, and variances for all of our simulated statistics. We use those to calculate additional statistics that are relevant to fire-ecology ([see appendix 1]()). These are then combined into a dataframe, which is then appended to our original polygon dataset. From there we add some categorical labels (whether it's below/above 33$^{rd}$ and 66$^{nd}$ quantiles). We also assign a sign to our EMD values to characterize the net direction of fire-attribute change. This final object is written out as a .GPKG file in the !summaries folder within your `output_path`.
+We then calculate the median, min, max, and variances for all of our simulated statistics. We use those to calculate additional statistics that are relevant to fire-ecology ([see appendix 1]()). These are then combined into a dataframe, which is then appended to our original polygon dataset. From there we add some categorical labels (whether it's below/above 33<sup>rd</sup> and 66<sup>nd</sup> quantiles). We also assign a sign to our EMD values to characterize the net direction of fire-attribute change. This final object is written out as a .GPKG file in the !summaries folder within your `output_path`.
 
 ### Inputs
 
