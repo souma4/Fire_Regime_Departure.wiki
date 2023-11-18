@@ -4,14 +4,14 @@ This wiki contains information about the fire-regime departure calculation funct
 
 ## Core information
 
-[Main function]<https://github.com/souma4/Fire_Regime_Departure/wiki/Main-function>
+[Main function](https://github.com/souma4/Fire_Regime_Departure/wiki/Main-function)
 
-[Demo of the main function]<>
+[Demo of the main function]()
 
-[EMD description and technical demo]<>
+[EMD description and technical demo]()
 
 ## External links
 
-[Title of paper]<>
+[Title of paper]()
 
-[data repository]<>
+[data repository]()
