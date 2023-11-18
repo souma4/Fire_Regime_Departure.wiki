@@ -3,10 +3,15 @@
 This wiki contains information about the fire-regime departure calculation function.
 
 ## Core information
+
 [Main function]<>
+
 [Demo of the main function]<>
+
 [EMD description and technical demo]<>
 
 ## External links
+
 [Title of paper]<>
+
 [data repository]<>
